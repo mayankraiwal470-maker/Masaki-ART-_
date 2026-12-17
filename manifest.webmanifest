@@ -1,0 +1,14 @@
+{
+  "id": "/",
+  "name": "Artist Academy — AI Art Teacher",
+  "short_name": "Artist Academy",
+  "description": "Learn drawing and painting with your personal AI art teacher.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#171812",
+  "theme_color": "#171812",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
