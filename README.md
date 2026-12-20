@@ -1,91 +1,45 @@
-# Artist Academy — AI Art Teacher
+# MUSAKI Artist Academy — Fresh Rebuild
 
-A deployable starter web app with:
-- Real image-vision analysis of the uploaded reference image
-- Personalized, medium-specific art lessons
-- Side-by-side reference and finished-artwork AI feedback
-- Browser text-to-speech lesson reading
-- Responsive web interface
-
-## Important: credentials and hosting
-
-This project is source code, not a hosted public website. To make the AI work, the project owner must:
-1. Have an OpenAI API account with API access and billing enabled.
-2. Create an API key.
-3. Deploy this Node.js project to a trusted Node hosting provider.
-4. Add `OPENAI_API_KEY` as a **server-side environment variable** in the hosting dashboard. Never put it in `public/`, frontend JavaScript, or a public repository.
-
-Do not share your API key in chat or send it to anyone.
+A clean rebuild with a mobile-first interface, separate server and browser code, and no npm package dependencies. Requires Node.js 18+.
 
 ## Run locally
 
-Install Node.js 20 or newer.
+1. Copy `.env.example` to `.env` (or set the variables in your hosting provider).
+2. Install no packages; run `node server.js`.
+3. Open `http://localhost:3000`.
 
-```bash
-npm install
-```
+The server reads environment variables supplied by your terminal/host. Node does not automatically load `.env`; on Render, add the values under **Environment**.
 
-Copy `.env.example` to `.env`, then add your key to `.env`:
+## Required services
 
-```env
-OPENAI_API_KEY=your_secret_key_here
-OPENAI_MODEL=gpt-4.1-mini
-PORT=3000
-```
+Create a Supabase project and set:
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY` (server only)
+- `OWNER_EMAIL` (exact email of the owner account)
 
-Start the app:
+Run `supabase/schema.sql` in Supabase SQL Editor. Enable Email authentication. Email confirmation can be enabled in Supabase Auth settings. Configure the site's deployed URL under Supabase Auth URL Configuration. Google sign-in can be enabled in Supabase after Google OAuth credentials are configured; this build currently provides email/password sign-in and password reset.
 
-```bash
-npm start
-```
+For AI chat, lesson generation and artwork feedback, set `OPENAI_API_KEY` on the server. Never put the service-role key or OpenAI key in browser files.
 
-Open `http://localhost:3000`.
+## Deploy on Render
 
-## API endpoints
+- New Web Service, connect this project repository.
+- Runtime: Node
+- Build command: `npm install` (no external packages are required)
+- Start command: `npm start`
+- Add the environment variables above in Render's Environment section.
 
-### `GET /api/health`
-Returns whether the server has an API key configured and which model is selected. It never returns the key.
+## Included
 
-### `POST /api/analyze`
-Multipart form fields:
-- `image`: JPG, PNG or WEBP image (max 10 MB)
-- `medium`: Watercolor, Pencil Sketch, Colored Pencil, Pen and Ink, Acrylic Painting, or Digital Art
-- `level`: Beginner or Intermediate
-- `language`: English or Hindi
+- Email/password sign-in, account creation and password reset.
+- Home dashboard, AI lessons, artist chat, artwork feedback, art library.
+- All Chats and New Chat; chat history stored in Supabase.
+- Settings with General Settings, Customize and Owner Settings.
+- Theme, accent color and wallpaper selection; device gallery opens only after Add / Change Wallpaper is tapped.
+- Masagi Panel with user list, recent chat activity and analytics.
+- Owner endpoints independently verify the Supabase session and exact `OWNER_EMAIL` on the server.
 
-Returns image-specific analysis and structured lesson steps.
+## Important setup note
 
-### `POST /api/feedback`
-Multipart form fields:
-- `reference`: original reference image
-- `artwork`: finished artwork
-- `medium`: selected medium
-
-Returns constructive visual comparison feedback.
-
-## Security notes
-
-- API key is read only by the server from environment variables.
-- Uploaded files are processed in memory and are not intentionally saved to disk.
-- File type and size are checked.
-- AI endpoints have a basic per-IP rate limit. For a public production app, add user authentication, per-user quotas, abuse monitoring, HTTPS, privacy disclosures, and storage/retention controls as needed.
-- API usage may incur charges. Review the provider's current pricing and usage limits before sharing the app publicly.
-
-## Current limitations
-
-- Lessons and uploads are held in the browser session; persistent accounts and cloud artwork storage are not included.
-- Voice uses the browser's speech synthesis and available system voices.
-- Visual step descriptions are generated, but the app does not yet generate separate image demonstrations.
-- Spotify embeds and background music are not included in this starter backend.
-- Hindi output depends on the model's language performance; review lesson translations for technical accuracy.
-
-
-## Install on Android (PWA)
-
-After deploying this app to a website with HTTPS:
-1. Open the website in Chrome on your Android phone.
-2. Tap Chrome's three-dot menu.
-3. Choose **Install app** or **Add to Home screen** (wording varies by Chrome version).
-4. Confirm. Artist Academy will appear on your Home Screen and open in an app-like window.
-
-The PWA shell can open while offline, but AI image analysis and artwork feedback require an internet connection and a working backend/API key. This is an installable web app, not yet a separately compiled APK. A native APK can be packaged later using Android Studio/Capacitor.
+The website cannot authenticate real accounts, save cloud chats, or call AI until the Supabase and OpenAI environment values are configured. The health endpoint is `GET /api/health`.
